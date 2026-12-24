@@ -1,0 +1,51 @@
+{
+  "oxc.enable": true,
+  "eslint.enable": false,
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.codeActionsOnSave": {
+    "source.format.oxc": "explicit",
+    "source.fixAll.oxc": "explicit"
+  },
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "node_modules/typescript",
+  "cSpell.words": [
+    "AIBL",
+    "bumpp",
+    "capítulo",
+    "changelogithub",
+    "codecov",
+    "ᴄʟɪᴘ",
+    "DEDUP",
+    "dropp",
+    "duanju",
+    "épisode",
+    "esbuild",
+    "imdb",
+    "isode",
+    "lcov",
+    "lucide",
+    "NFKC",
+    "ngram",
+    "ngrams",
+    "nums",
+    "oxfmt",
+    "oxlint",
+    "pnpm",
+    "Sotwe",
+    "tomorroww",
+    "tsdown",
+    "tsgo",
+    "tsgolint",
+    "unindexed",
+    "unpunctuated",
+    "unrs",
+    "vite",
+    "vitepress",
+    "vitest"
+  ],
+  "cSpell.allowCompoundWords": true
+}

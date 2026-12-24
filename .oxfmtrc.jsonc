@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "arrowParens": "avoid",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "experimentalOperatorPosition": "start",
+  "embeddedLanguageFormatting": "auto",
+  "endOfLine": "lf",
+  "sortPackageJson": {
+    "sortScripts": true,
+  },
+  "sortImports": {
+    "newlinesBetween": false,
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./playground/src/assets/style.css",
+  },
+  "htmlWhitespaceSensitivity": "css",
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/*.min.*",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/fixtures/**",
+    "**/__snapshots__/**",
+  ],
+  "insertFinalNewline": true,
+  "jsxSingleQuote": true,
+  "objectWrap": "preserve",
+  "overrides": [
+    {
+      "files": ["**/*.{css,scss}"],
+      "options": {
+        "singleQuote": false,
+      },
+    },
+    {
+      "files": ["**/*.html"],
+      "options": {
+        "singleAttributePerLine": false,
+      },
+    },
+    {
+      "files": ["**/*.vue"],
+      "options": {
+        "htmlWhitespaceSensitivity": "ignore",
+      },
+    },
+  ],
+  "printWidth": 80,
+  "proseWrap": "preserve",
+  "quoteProps": "as-needed",
+  "semi": false,
+  "singleAttributePerLine": true,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "useTabs": false,
+  "vueIndentScriptAndStyle": false,
+}
