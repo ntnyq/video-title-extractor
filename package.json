@@ -70,6 +70,7 @@
     "test:failed": "vitest run --last-failed",
     "test:watch": "vitest --watch",
     "train": "node training/scripts/train.ts",
+    "train:stats": "node training/scripts/stats.ts",
     "typecheck": "tsc && tsc -p playground"
   },
   "devDependencies": {

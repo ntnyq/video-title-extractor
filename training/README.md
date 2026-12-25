@@ -11,9 +11,19 @@ pnpm run test
 pnpm run build
 ```
 
-By default, training reads all `.jsonl` files directly under `training/data/train/` in filename order. Run `pnpm run train ./titles.jsonl` to replace the default annotations with your own. You can pass multiple paths. Training overwrites [`src/model/weights.json`](../src/model/weights.json). Training and inference share [`src/features/index.ts`](../src/features/index.ts), so retrain after changing the feature order. The model only decides whether to accept a candidate. For missing titles or episode numbers, fix candidate extraction first and add regression tests.
+By default, training reads all `.jsonl` files directly under `training/data/train/` in filename order. Run `pnpm run train ./titles.jsonl` to replace the default annotations with your own. You can pass multiple paths. Training overwrites [`src/model/weights.json`](../src/model/weights.json). Training and inference share [`src/features/index.ts`](../src/features/index.ts), so retrain after changing the feature order. The model selects a title and its boundaries from up to eight candidates per post. Rules handle episode parsing and conflict checks. For missing titles or episode numbers, fix candidate extraction first and add regression tests.
 
-The training script combines 20 fictional titles with 26 templates to generate 520 examples, including 40 contrasting examples about release status. It then adds the selected annotations. Valid candidates that match both the title and numbering are positive examples. All other candidates are negatives. After 1,500 epochs of full-batch gradient descent, the script exports the intercept, coefficients for 12 structured features, and character feature coefficients. Run `pnpm run train --synthetic-only` to reproduce the synthetic-only experiment, then run `pnpm run train` to restore the default model.
+<!-- training-stats -->
+
+The default generator produces 3875 synthetic samples before manual annotations are added. The current weights contain 45 structured coefficients (including the intercept) and character n-gram coefficients.
+
+<!-- /training-stats -->
+
+Run `pnpm run train:stats` to update the counts in both training guides. Add `--check` to check for stale counts without editing the guides. Both commands leave the weights unchanged.
+
+Training skips posts with no candidates. For each remaining post, softmax includes all candidates and a fallback with a fixed score of zero. The target is the candidate that matches all annotated fields, or the fallback if the annotation requests it or no candidate matches. Each character n-gram counts once per post when building the vocabulary, even if it appears in multiple candidates. Training runs for 1,500 epochs of full-batch gradient descent.
+
+Run `pnpm run train --synthetic-only` to train on synthetic samples alone, then run `pnpm run train` to restore the default model.
 
 The `pnpm run evaluate` command pools new-account samples in `test/` with the other samples in that directory. Only evaluation and data isolation checks use `holdout/`. Evaluation reports its accuracy separately.
 
@@ -79,6 +89,16 @@ The final results included eight accepted titles and seven fallbacks. The held-o
 | review.jsonl     | Initial feature tuning                             | 4/5                                      | 5/5                | 2 / 3                      |
 | test.jsonl       | Initial held-out set                               | 5/5                                      | 5/5                | 1 / 4                      |
 | x-test.jsonl     | Additional held-out set                            | 14/15                                    | 15/15              | 8 / 7                      |
+
+## Annotation format
+
+Each JSONL line must contain an object with a nonblank string `text` and a required `series`. Additional metadata such as `source` is preserved.
+
+- For fallback, set `series` to `null` and omit the five fields below or set them to `null`.
+- For a match, use a nonblank series title. The following fields are optional and accept `null`.
+  - `season`, `episode` and `episodeEnd` must be positive safe integers. A range requires both endpoints with `episodeEnd > episode`.
+  - `part` accepts `上`, `中` or `下`.
+  - `episodeTitle` must be a nonblank string. Omit it to skip the title check or set it to `null` to require no episode title.
 
 ## Annotation guidelines
 

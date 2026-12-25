@@ -95,49 +95,81 @@ export function matchesSample(
 }
 
 /**
- * Validate required fields and optional numbers in imported data.
+ * Check a season or episode number without coercing JSON strings.
+ * @param value - Non-null annotation field
+ * @returns Whether the number is a positive safe integer
+ */
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
+/**
+ * Check that a JSON value supports named annotation fields.
+ * @param value - Parsed JSON value
+ * @returns Whether the value is a JSON object
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Check a title or post without modifying the original string.
+ * @param value - Text field from the annotation
+ * @returns Whether the field contains non-whitespace text
+ */
+function isNonBlank(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+/**
+ * Validate the season independently of the episode or range.
+ * @param season - Optional season number
+ * @param episode - Optional first episode
+ * @param episodeEnd - Optional last episode
+ * @returns Whether all numbers are valid and any range is strictly increasing
+ */
+function hasValidNumbers(
+  season: unknown,
+  episode: unknown,
+  episodeEnd: unknown,
+) {
+  if (season != null && !isPositiveInteger(season)) {
+    return false
+  }
+
+  if (episode == null) {
+    return episodeEnd == null
+  }
+
+  return (
+    isPositiveInteger(episode)
+    && (episodeEnd == null
+      || (isPositiveInteger(episodeEnd) && episodeEnd > episode))
+  )
+}
+
+/**
+ * Validate annotation fields while allowing unrelated source metadata.
  * @param value - One JSON record
  * @returns Whether the record matches the training schema
  */
 function isSample(value: unknown): value is Sample {
-  if (typeof value !== 'object' || value === null) {
+  if (!isRecord(value) || !isNonBlank(value['text'])) {
     return false
   }
 
-  if (!(
-    'text' in value
-    && typeof value.text === 'string'
-    && value.text.trim()
-  )) {
-    return false
-  }
+  const { series, season, episode, episodeEnd, part, episodeTitle } = value
 
-  if (!(
-    'series' in value
-    && (value.series === null || typeof value.series === 'string')
-  )) {
-    return false
-  }
-
-  return Object.entries(value).every(([field, fieldValue]) => {
-    if (fieldValue === null) {
-      return true
-    }
-
-    if (field === 'episodeTitle') {
-      return typeof fieldValue === 'string'
-    }
-
-    if (field === 'part') {
-      return (
-        typeof fieldValue === 'string'
-        && ['上', '中', '下'].includes(fieldValue)
-      )
-    }
-
-    return (
-      !['episode', 'episodeEnd', 'season'].includes(field)
-      || (Number.isInteger(fieldValue) && Number(fieldValue) > 0)
+  if (series === null) {
+    return [season, episode, episodeEnd, part, episodeTitle].every(
+      field => field == null,
     )
-  })
+  }
+
+  return (
+    isNonBlank(series)
+    && hasValidNumbers(season, episode, episodeEnd)
+    && (episodeTitle == null || isNonBlank(episodeTitle))
+    && (part == null || ['上', '中', '下'].some(marker => marker === part))
+  )
 }
