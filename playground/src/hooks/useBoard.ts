@@ -36,9 +36,14 @@ function fileActions(
   }
 
   function clearAll() {
-    workspace.clearAll()
+    if (!workspace.clearAll()) {
+      return false
+    }
+
     list.setOptions(defaults)
     setTab('标注工作台')
+
+    return true
   }
 
   return {

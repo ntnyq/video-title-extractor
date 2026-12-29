@@ -47,11 +47,19 @@ export function useAnnotations() {
   }
 
   function clearAll() {
-    cancelImport()
     const failure = reset()
 
+    if (failure) {
+      notify(failure, 'error')
+
+      return false
+    }
+
+    cancelImport()
     setRevision(previous => previous + 1)
-    notify(failure || '已清空标注和进度', failure ? 'error' : 'success')
+    notify('已清空标注和进度')
+
+    return true
   }
 
   return {

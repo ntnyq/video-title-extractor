@@ -50,12 +50,16 @@ export function useStoredProgress() {
   }
 
   function reset() {
-    const fresh = initialProgress()
     const failure = clearProgress()
 
-    persisted.current = fresh
     setWarning(failure)
-    setProgress(fresh)
+
+    if (!failure) {
+      const fresh = initialProgress()
+
+      persisted.current = fresh
+      setProgress(fresh)
+    }
 
     return failure
   }
